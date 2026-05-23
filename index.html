@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>弹窗祝福</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #050505;
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        .bg {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(255, 120, 150, 0.15), transparent 25%),
+                radial-gradient(circle at 80% 30%, rgba(255, 190, 80, 0.12), transparent 24%),
+                radial-gradient(circle at 50% 80%, rgba(120, 170, 255, 0.12), transparent 28%),
+                #050505;
+        }
+
+        .layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .fx-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 18;
+            overflow: hidden;
+        }
+
+        .fx {
+            position: absolute;
+            left: 0;
+            top: 0;
+            will-change: transform, opacity;
+            animation: fxPop 900ms ease-out forwards;
+            filter: drop-shadow(0 0 6px rgba(255,255,255,0.2));
+        }
+
+        .fx.heart { color: #ff7aa2; font-size: 16px; }
+        .fx.star { color: #fff4a8; font-size: 15px; }
+        .fx.bubble {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255,255,255,0.65);
+            background: rgba(255,255,255,0.16);
+        }
+
+        @keyframes fxPop {
+            0% { opacity: 0; transform: translate(var(--x), var(--y)) scale(0.45) rotate(0deg); }
+            12% { opacity: 1; }
+            100% { opacity: 0; transform: translate(calc(var(--x) + var(--dx)), calc(var(--y) + var(--dy))) scale(1.1) rotate(220deg); }
+        }
+
+        .popup {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: fit-content;
+            min-width: min(50vw, 180px);
+            max-width: min(82vw, 360px);
+            padding: 13px 18px 12px;
+            border-radius: 22px;
+            color: #fff9ef;
+            background: var(--popup-bg, linear-gradient(135deg, rgba(255, 92, 132, 0.96), rgba(255, 171, 66, 0.96)));
+            box-shadow:
+                0 16px 34px rgba(255, 118, 72, 0.28),
+                0 10px 22px rgba(0, 0, 0, 0.18),
+                0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+            backdrop-filter: blur(10px);
+            text-align: center;
+            line-height: 1.42;
+            font-weight: 800;
+            transform: translate(-50%, 0) scale(0.76);
+            opacity: 0;
+            animation: floatUp 2.9s ease-out forwards;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            letter-spacing: 0.2px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.18);
+        }
+
+        .popup::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.5), rgba(255,255,255,0.08));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .popup::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: -8px;
+            width: 16px;
+            height: 16px;
+            background: inherit;
+            transform: translateX(-50%) rotate(45deg);
+            border-radius: 4px;
+            filter: brightness(0.98);
+        }
+
+        .popup .sub {
+            display: block;
+            margin-top: 5px;
+            font-size: 12px;
+            opacity: 0.9;
+            font-weight: 600;
+        }
+
+        .music-btn {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            width: 44px;
+            height: 44px;
+            border: 0;
+            border-radius: 50%;
+            color: #ffefcf;
+            background: linear-gradient(135deg, rgba(255, 92, 132, 0.92), rgba(255, 171, 66, 0.92));
+            box-shadow: 0 10px 24px rgba(255, 118, 72, 0.28);
+            backdrop-filter: blur(8px);
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            cursor: pointer;
+        }
+
+        .hint {
+            position: fixed;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 232, 210, 0.8);
+            font-size: 13px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(8px);
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, 20px) scale(0.72) rotate(-1.2deg);
+                filter: blur(1px);
+            }
+
+            12% {
+                opacity: 1;
+                transform: translate(-50%, 0) scale(1.02) rotate(0deg);
+                filter: blur(0);
+            }
+
+            70% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -88px) scale(0.94) rotate(1deg);
+                filter: blur(0.5px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg"></div>
+    <div class="hint">点击屏幕生成弹窗祝福</div>
+    <div class="fx-layer" id="fxLayer"></div>
+    <div class="layer" id="layer"></div>
+    <button class="music-btn" id="musicBtn">🎵</button>
+
+    <script>
+        (function () {
+            const layer = document.getElementById('layer');
+            const fxLayer = document.getElementById('fxLayer');
+            const blessingPool = [
+                ['✨ 烟火向星辰', '愿你所愿皆成真'],
+                ['💖 万事胜意', '每天都开心一点'],
+                ['🎆 平安喜乐', '把好运都留给你'],
+                ['🌟 未来可期', '奔赴热爱与自由'],
+                ['💫 好运常在', '今天也要元气满满'],
+                ['❤️ 心想事成', '一切都会越来越好'],
+                ['🌷 所念皆如愿', '今日份快乐已送达'],
+                ['🍀 好运加载中', '请查收这份好运'],
+                ['🎈 日子闪闪发光', '你真的很棒'],
+                ['🫶 祝你顺风顺水', '也祝你永远有光'],
+                ['🌈 快乐持续在线', '所有美好都在路上'],
+                ['💐 万事皆可期待', '你会越来越接近想要的生活'],
+                ['🎁 惊喜正在派送', '收下这一点点温柔'],
+                ['🕊️ 愿你平安喜乐', '一路生花，慢慢发亮'],
+                ['⭐ 愿你所行皆坦途', '所遇皆温柔'],
+                
+            ];
+            const colorSchemes = [
+                ['linear-gradient(135deg, rgba(255, 92, 132, 0.96), rgba(255, 171, 66, 0.96))', '#fff6e8'],
+                ['linear-gradient(135deg, rgba(104, 123, 255, 0.96), rgba(72, 208, 176, 0.96))', '#f3fffb'],
+                ['linear-gradient(135deg, rgba(255, 111, 97, 0.96), rgba(255, 213, 79, 0.96))', '#fff8ea'],
+                ['linear-gradient(135deg, rgba(181, 129, 255, 0.96), rgba(255, 107, 157, 0.96))', '#fff4fb'],
+                ['linear-gradient(135deg, rgba(77, 182, 172, 0.96), rgba(255, 184, 77, 0.96))', '#f7fffd']
+            ];
+
+            function r(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            function randomFrom(arr) {
+                return arr[Math.floor(Math.random() * arr.length)];
+            }
+
+            function clamp(value, min, max) {
+                return Math.min(Math.max(value, min), max);
+            }
+
+            function spawnFx(x, y) {
+                const symbols = ['❤️', '✨', '⭐', '💫', '🫧'];
+                const types = ['heart', 'star', 'bubble'];
+                const count = Math.floor(r(7, 12));
+                for (let i = 0; i < count; i++) {
+                    const fx = document.createElement('span');
+                    const type = randomFrom(types);
+                    fx.className = `fx ${type}`;
+                    fx.textContent = type === 'bubble' ? '' : randomFrom(symbols);
+                    const startX = r(-24, 24);
+                    const startY = r(-16, 10);
+                    const dx = r(-54, 54);
+                    const dy = r(-72, -26);
+                    fx.style.setProperty('--x', `${x + startX}px`);
+                    fx.style.setProperty('--y', `${y + startY}px`);
+                    fx.style.setProperty('--dx', `${dx}px`);
+                    fx.style.setProperty('--dy', `${dy}px`);
+                    fx.style.transform = `translate(${x + startX}px, ${y + startY}px)`;
+                    fxLayer.appendChild(fx);
+                    setTimeout(() => fx.remove(), 950);
+                }
+            }
+
+            function playPopupSound() {
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(880, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.08);
+                    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.03, ctx.currentTime + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.16);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.18);
+                    osc.onended = () => ctx.close();
+                } catch (e) {
+                    // ignore
+                }
+            }
+
+            function showPopup(x, y, primary, sub) {
+                const el = document.createElement('div');
+                el.className = 'popup';
+                const [bg, textColor] = randomFrom(colorSchemes);
+                const side = r(-42, 42);
+                const floatY = r(-18, 12);
+                const sizeBoost = r(0.9, 1.12);
+                el.style.setProperty('--popup-bg', bg);
+                el.style.color = textColor;
+                el.style.left = `${clamp(x + side, 24, window.innerWidth - 24)}px`;
+                el.style.top = `${clamp(y + floatY, 48, window.innerHeight - 80)}px`;
+                el.style.transform = `translate(-50%, 0) scale(${sizeBoost})`;
+                el.style.transformOrigin = 'center bottom';
+                el.innerHTML = `${primary}<span class="sub">${sub}</span>`;
+                layer.appendChild(el);
+                spawnFx(x, y);
+                playPopupSound();
+                setTimeout(() => el.remove(), 3000);
+            }
+
+            function randomPopup() {
+                const [primary, sub] = randomFrom(blessingPool);
+                const x = r(window.innerWidth * 0.14, window.innerWidth * 0.86);
+                const y = r(window.innerHeight * 0.42, window.innerHeight * 0.82);
+                showPopup(x, y, primary, sub);
+            }
+
+            document.addEventListener('click', (e) => {
+                const [primary, sub] = randomFrom(blessingPool);
+                showPopup(e.clientX, e.clientY, primary, sub);
+            });
+
+            const audio = new Audio('./是晚星呀 - Run Wild（向风而野）.mp3');
+            audio.loop = true;
+            audio.volume = 0.28;
+            let playing = false;
+
+            async function startMusic() {
+                try {
+                    await audio.play();
+                    playing = true;
+                    document.getElementById('musicBtn').textContent = '🎶';
+                } catch (err) {
+                    console.warn('音乐播放失败，请先点击页面一次', err);
+                }
+            }
+
+            document.getElementById('musicBtn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!playing) {
+                    startMusic();
+                } else {
+                    audio.pause();
+                    playing = false;
+                    document.getElementById('musicBtn').textContent = '🎵';
+                }
+            });
+
+            const unlockMusic = () => {
+                if (!playing) startMusic();
+                window.removeEventListener('pointerdown', unlockMusic);
+                window.removeEventListener('keydown', unlockMusic);
+            };
+            window.addEventListener('pointerdown', unlockMusic, { once: true });
+            window.addEventListener('keydown', unlockMusic, { once: true });
+
+            setInterval(randomPopup, 1300);
+            setTimeout(randomPopup, 500);
+        })();
+    </script>
+</body>
+
+</html>
